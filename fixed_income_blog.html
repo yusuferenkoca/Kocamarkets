@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koca Capital Markets — Fixed Income Commentary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ─── RESET & BASE ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink:      #0B1929;
+  --ink-mid:  #122236;
+  --ink-lite: #1C3450;
+  --bone:     #F0EBE0;
+  --bone-dim: #C8C0B0;
+  --amber:    #D4A853;
+  --amber-dk: #A8832E;
+  --slate:    #8A9BB5;
+  --slate-dk: #556880;
+  --green:    #3DAA6E;
+  --red:      #D45353;
+  --white:    #FFFFFF;
+
+  --ff-head:  'Playfair Display', Georgia, serif;
+  --ff-body:  'Inter', system-ui, sans-serif;
+  --ff-mono:  'JetBrains Mono', 'Courier New', monospace;
+
+  --max:      1200px;
+  --col-gap:  2rem;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--ff-body);
+  font-size: 16px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ─── TICKER ────────────────────────────────────────────────────────── */
+.ticker-bar {
+  background: var(--ink-mid);
+  border-bottom: 1px solid var(--amber);
+  height: 36px;
+  overflow: hidden;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+}
+
+.ticker-label {
+  background: var(--amber);
+  color: var(--ink);
+  font-family: var(--ff-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  padding: 0 14px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.ticker-scroll-wrap {
+  flex: 1;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.ticker-track {
+  display: flex;
+  gap: 0;
+  animation: ticker-move 40s linear infinite;
+  white-space: nowrap;
+}
+
+.ticker-track:hover { animation-play-state: paused; }
+
+@keyframes ticker-move {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 28px;
+  font-family: var(--ff-mono);
+  font-size: 11.5px;
+  border-right: 1px solid var(--ink-lite);
+}
+
+.ticker-item .symbol { color: var(--bone-dim); font-weight: 500; }
+.ticker-item .value  { color: var(--white); font-weight: 400; }
+.ticker-item .change { font-size: 10.5px; }
+.ticker-item .up   { color: var(--green); }
+.ticker-item .down { color: var(--red); }
+
+/* ─── MASTHEAD ──────────────────────────────────────────────────────── */
+.masthead {
+  border-bottom: 1px solid var(--ink-lite);
+  padding: 28px 40px 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: var(--max);
+  margin: 0 auto;
+}
+
+.masthead-left { display: flex; flex-direction: column; gap: 4px; }
+
+.site-name {
+  font-family: var(--ff-head);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--bone);
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.site-name span { color: var(--amber); }
+
+.site-tagline {
+  font-family: var(--ff-body);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--slate);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.masthead-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.author-line {
+  font-family: var(--ff-body);
+  font-size: 12px;
+  color: var(--slate);
+  text-align: right;
+}
+
+.author-line strong { color: var(--bone-dim); font-weight: 500; }
+
+.nav {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--ink-lite);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: var(--slate);
+  font-family: var(--ff-body);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 7px 16px;
+  cursor: pointer;
+  border-right: 1px solid var(--ink-lite);
+  transition: background 0.15s, color 0.15s;
+}
+.nav-btn:last-child { border-right: none; }
+.nav-btn:hover, .nav-btn.active {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+/* ─── LAYOUT ────────────────────────────────────────────────────────── */
+.site-wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 40px 80px;
+}
+
+/* ─── HERO POST (first / featured) ──────────────────────────────────── */
+.hero-post {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 0;
+  border-bottom: 1px solid var(--ink-lite);
+  padding: 48px 0 48px;
+  position: relative;
+}
+
+.hero-post::after {
+  content: '';
+  position: absolute;
+  right: 380px;
+  top: 48px;
+  bottom: 48px;
+  width: 1px;
+  background: var(--ink-lite);
+}
+
+.hero-main { padding-right: 48px; }
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.tag {
+  font-family: var(--ff-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+
+.tag-turkey  { color: var(--amber); }
+.tag-rates   { color: var(--slate); }
+.tag-credit  { color: var(--green); }
+.tag-em      { color: #9B7FD4; }
+.tag-macro   { color: #7ABCD4; }
+.tag-fx      { color: #D4A07A; }
+
+.post-date {
+  font-family: var(--ff-mono);
+  font-size: 10.5px;
+  color: var(--slate-dk);
+  margin-left: auto;
+}
+
+.hero-title {
+  font-family: var(--ff-head);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--bone);
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+}
+
+.hero-title em { font-style: italic; color: var(--amber); }
+
+.hero-deck {
+  font-size: 16px;
+  color: var(--bone-dim);
+  line-height: 1.75;
+  margin-bottom: 28px;
+  max-width: 580px;
+}
+
+.read-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--amber);
+  color: var(--ink);
+  font-family: var(--ff-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 11px 22px;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.15s;
+  text-decoration: none;
+}
+.read-btn:hover { background: var(--amber-dk); }
+.read-btn svg { width: 13px; height: 13px; transition: transform 0.15s; }
+.read-btn:hover svg { transform: translateX(3px); }
+
+.hero-sidebar {
+  padding-left: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.sidebar-label {
+  font-family: var(--ff-mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--slate-dk);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--ink-lite);
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+}
+
+.stat-block {
+  border-bottom: 1px solid var(--ink-lite);
+  padding: 14px 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stat-name {
+  font-family: var(--ff-mono);
+  font-size: 10px;
+  color: var(--slate);
+  letter-spacing: 0.05em;
+}
+
+.stat-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.stat-val {
+  font-family: var(--ff-mono);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--bone);
+}
+
+.stat-chg {
+  font-family: var(--ff-mono);
+  font-size: 10.5px;
+}
+
+.stat-chg.up   { color: var(--green); }
+.stat-chg.down { color: var(--red); }
+
+/* ─── POST GRID ──────────────────────────────────────────────────────── */
+.section-rule {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 0 24px;
+}
+
+.section-rule span {
+  font-family: var(--ff-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--slate-dk);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.section-rule::before, .section-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--ink-lite);
+}
+
+.post-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+}
+
+.post-card {
+  padding: 28px;
+  border-right: 1px solid var(--ink-lite);
+  border-bottom: 1px solid var(--ink-lite);
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+}
+
+.post-card:nth-child(3n) { border-right: none; }
+.post-card:hover { background: var(--ink-mid); }
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.card-title {
+  font-family: var(--ff-head);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--bone);
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+
+.card-title em { font-style: italic; color: var(--amber); }
+
+.card-excerpt {
+  font-size: 13.5px;
+  color: var(--slate);
+  line-height: 1.65;
+  margin-bottom: 18px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.read-time {
+  font-family: var(--ff-mono);
+  font-size: 9.5px;
+  color: var(--slate-dk);
+  letter-spacing: 0.06em;
+}
+
+.card-arrow {
+  color: var(--amber);
+  opacity: 0;
+  transition: opacity 0.15s, transform 0.15s;
+  font-size: 18px;
+}
+
+.post-card:hover .card-arrow { opacity: 1; transform: translateX(4px); }
+
+/* ─── MODAL / ARTICLE READER ─────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 25, 41, 0.92);
+  z-index: 200;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 20px;
+  overflow-y: auto;
+  backdrop-filter: blur(4px);
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal-box {
+  background: var(--ink-mid);
+  border: 1px solid var(--ink-lite);
+  border-radius: 4px;
+  max-width: 760px;
+  width: 100%;
+  position: relative;
+  animation: modal-in 0.2s ease;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: none;
+  border: 1px solid var(--ink-lite);
+  color: var(--slate);
+  width: 32px;
+  height: 32px;
+  border-radius: 3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: border-color 0.15s, color 0.15s;
+  line-height: 1;
+}
+.modal-close:hover { border-color: var(--amber); color: var(--amber); }
+
+.modal-header {
+  padding: 40px 48px 28px;
+  border-bottom: 1px solid var(--ink-lite);
+}
+
+.modal-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.modal-title {
+  font-family: var(--ff-head);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--bone);
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+
+.modal-title em { font-style: italic; color: var(--amber); }
+
+.modal-deck {
+  font-size: 15.5px;
+  color: var(--bone-dim);
+  line-height: 1.7;
+  font-style: italic;
+}
+
+.modal-body {
+  padding: 36px 48px 48px;
+}
+
+.modal-body h2 {
+  font-family: var(--ff-head);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--bone);
+  margin: 32px 0 12px;
+  letter-spacing: -0.01em;
+}
+
+.modal-body p {
+  font-size: 15px;
+  color: var(--bone-dim);
+  line-height: 1.8;
+  margin-bottom: 16px;
+}
+
+.modal-body strong { color: var(--bone); font-weight: 600; }
+
+.modal-body em { color: var(--amber); font-style: italic; }
+
+.modal-body .data-callout {
+  background: var(--ink);
+  border-left: 3px solid var(--amber);
+  padding: 16px 20px;
+  margin: 24px 0;
+  font-family: var(--ff-mono);
+  font-size: 12.5px;
+  color: var(--bone-dim);
+  line-height: 1.8;
+}
+
+.modal-body .data-callout .label { color: var(--slate); }
+.modal-body .data-callout .num   { color: var(--bone); font-weight: 500; }
+.modal-body .data-callout .up    { color: var(--green); }
+.modal-body .data-callout .down  { color: var(--red); }
+
+.modal-share {
+  border-top: 1px solid var(--ink-lite);
+  padding: 20px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.share-label {
+  font-family: var(--ff-mono);
+  font-size: 9.5px;
+  color: var(--slate-dk);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #0077B5;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  padding: 9px 18px;
+  font-family: var(--ff-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  text-decoration: none;
+}
+.share-btn:hover { opacity: 0.88; }
+.share-btn svg { width: 14px; height: 14px; }
+
+/* ─── NEW POST FORM ──────────────────────────────────────────────────── */
+.new-post-section {
+  border: 1px solid var(--ink-lite);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 48px;
+}
+
+.new-post-header {
+  background: var(--ink-mid);
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ink-lite);
+}
+
+.new-post-header h3 {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+  text-transform: uppercase;
+}
+
+.new-post-header p {
+  font-size: 12px;
+  color: var(--slate);
+}
+
+.new-post-body { padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+
+label {
+  font-family: var(--ff-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--slate-dk);
+  text-transform: uppercase;
+}
+
+input[type="text"],
+input[type="date"],
+select,
+textarea {
+  background: var(--ink);
+  border: 1px solid var(--ink-lite);
+  border-radius: 3px;
+  color: var(--bone);
+  font-family: var(--ff-body);
+  font-size: 14px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+
+input:focus, select:focus, textarea:focus { border-color: var(--amber); }
+
+select option { background: var(--ink-mid); }
+
+textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+.tags-select {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tag-toggle {
+  background: none;
+  border: 1px solid var(--ink-lite);
+  border-radius: 2px;
+  color: var(--slate-dk);
+  font-family: var(--ff-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tag-toggle.selected-turkey  { border-color: var(--amber);  color: var(--amber); }
+.tag-toggle.selected-rates   { border-color: var(--slate);  color: var(--slate); }
+.tag-toggle.selected-credit  { border-color: var(--green);  color: var(--green); }
+.tag-toggle.selected-em      { border-color: #9B7FD4; color: #9B7FD4; }
+.tag-toggle.selected-macro   { border-color: #7ABCD4; color: #7ABCD4; }
+.tag-toggle.selected-fx      { border-color: #D4A07A; color: #D4A07A; }
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ink-lite);
+}
+
+.btn-secondary {
+  background: none;
+  border: 1px solid var(--ink-lite);
+  color: var(--slate);
+  font-family: var(--ff-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 9px 20px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.btn-secondary:hover { border-color: var(--slate); color: var(--bone-dim); }
+
+.btn-primary {
+  background: var(--amber);
+  border: none;
+  color: var(--ink);
+  font-family: var(--ff-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 9px 22px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.15s;
+  letter-spacing: 0.04em;
+}
+.btn-primary:hover { background: var(--amber-dk); }
+
+/* ─── FILTER BAR ─────────────────────────────────────────────────────── */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 24px;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-family: var(--ff-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--slate-dk);
+  text-transform: uppercase;
+  margin-right: 4px;
+}
+
+.filter-btn {
+  background: none;
+  border: 1px solid var(--ink-lite);
+  border-radius: 2px;
+  color: var(--slate-dk);
+  font-family: var(--ff-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-btn:hover   { border-color: var(--slate); color: var(--slate); }
+.filter-btn.active  { background: var(--amber); border-color: var(--amber); color: var(--ink); font-weight: 600; }
+
+/* ─── FOOTER ─────────────────────────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--ink-lite);
+  padding: 28px 40px;
+  max-width: var(--max);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.footer-left {
+  font-family: var(--ff-mono);
+  font-size: 10px;
+  color: var(--slate-dk);
+  letter-spacing: 0.06em;
+}
+
+.footer-right {
+  font-size: 11.5px;
+  color: var(--slate-dk);
+}
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .masthead { padding: 20px; flex-direction: column; align-items: flex-start; }
+  .masthead-right { align-items: flex-start; }
+  .site-wrap { padding: 0 20px 60px; }
+  .hero-post { grid-template-columns: 1fr; }
+  .hero-post::after { display: none; }
+  .hero-main { padding-right: 0; }
+  .hero-sidebar { padding-left: 0; padding-top: 32px; border-top: 1px solid var(--ink-lite); }
+  .hero-title { font-size: 28px; }
+  .post-grid { grid-template-columns: 1fr 1fr; }
+  .post-card:nth-child(3n) { border-right: 1px solid var(--ink-lite); }
+  .post-card:nth-child(2n) { border-right: none; }
+  .form-row { grid-template-columns: 1fr; }
+  footer { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 580px) {
+  .post-grid { grid-template-columns: 1fr; }
+  .post-card { border-right: none !important; }
+  .modal-header, .modal-body, .modal-share { padding-left: 24px; padding-right: 24px; }
+  .modal-title { font-size: 24px; }
+  .hero-title { font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  * { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── TICKER ──────────────────────────────────────────────────────────── -->
+<div class="ticker-bar">
+  <div class="ticker-label">Live Markets</div>
+  <div class="ticker-scroll-wrap">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+</div>
+
+<!-- ─── MASTHEAD ────────────────────────────────────────────────────────── -->
+<header>
+  <div class="masthead">
+    <div class="masthead-left">
+      <div class="site-name">Koca <span>Markets</span></div>
+      <div class="site-tagline">Fixed Income &amp; Macro Commentary — Turkey &amp; Global EM</div>
+    </div>
+    <div class="masthead-right">
+      <div class="author-line"><strong>Yusuf Eren Koca</strong> &mdash; Fixed Income Trader, Istanbul</div>
+      <div class="author-line">CFA Charterholder &middot; FRM &middot; CAIA</div>
+      <nav class="nav">
+        <button class="nav-btn active" onclick="showView('posts')">Research</button>
+        <button class="nav-btn" onclick="showView('write')">Write</button>
+        <button class="nav-btn" onclick="showView('about')">About</button>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<!-- ─── MAIN ────────────────────────────────────────────────────────────── -->
+<main class="site-wrap">
+
+  <!-- POSTS VIEW -->
+  <div id="view-posts">
+
+    <!-- Hero post renders here -->
+    <div id="heroContainer"></div>
+
+    <!-- Filter bar -->
+    <div class="section-rule"><span>All Research</span></div>
+    <div class="filter-bar">
+      <span class="filter-label">Filter:</span>
+      <button class="filter-btn active" onclick="filterPosts('all', this)">All</button>
+      <button class="filter-btn" onclick="filterPosts('turkey', this)">Turkey</button>
+      <button class="filter-btn" onclick="filterPosts('rates', this)">Rates</button>
+      <button class="filter-btn" onclick="filterPosts('credit', this)">Credit</button>
+      <button class="filter-btn" onclick="filterPosts('em', this)">EM</button>
+      <button class="filter-btn" onclick="filterPosts('macro', this)">Macro</button>
+      <button class="filter-btn" onclick="filterPosts('fx', this)">FX</button>
+    </div>
+
+    <div class="post-grid" id="postGrid"></div>
+  </div>
+
+  <!-- WRITE VIEW -->
+  <div id="view-write" style="display:none;">
+    <div class="section-rule"><span>New Research Note</span></div>
+    <div class="new-post-section">
+      <div class="new-post-header">
+        <div>
+          <h3>Publish a Note</h3>
+          <p>Write your analysis below. It will appear on this page and can be shared directly to LinkedIn.</p>
+        </div>
+      </div>
+      <div class="new-post-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Headline</label>
+            <input type="text" id="newTitle" placeholder="e.g. CBT Holds — What the Market Is Missing">
+          </div>
+          <div class="form-group">
+            <label>Deck / Subtitle</label>
+            <input type="text" id="newDeck" placeholder="One sentence summary of your argument">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="newDate">
+          </div>
+          <div class="form-group">
+            <label>Read Time (minutes)</label>
+            <input type="text" id="newReadTime" placeholder="e.g. 5">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Tags</label>
+          <div class="tags-select" id="tagsSelect">
+            <button type="button" class="tag-toggle" data-tag="turkey"  onclick="toggleTag(this)">Turkey</button>
+            <button type="button" class="tag-toggle" data-tag="rates"   onclick="toggleTag(this)">Rates</button>
+            <button type="button" class="tag-toggle" data-tag="credit"  onclick="toggleTag(this)">Credit</button>
+            <button type="button" class="tag-toggle" data-tag="em"      onclick="toggleTag(this)">EM</button>
+            <button type="button" class="tag-toggle" data-tag="macro"   onclick="toggleTag(this)">Macro</button>
+            <button type="button" class="tag-toggle" data-tag="fx"      onclick="toggleTag(this)">FX</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Body (use ## for section headings, **bold**, *italic*)</label>
+          <textarea id="newBody" placeholder="Write your analysis here. You can use ## Section Heading, **bold text**, and *italic text* for formatting.&#10;&#10;Start with your core argument..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-secondary" onclick="clearForm()">Clear</button>
+          <button class="btn-primary" onclick="publishPost()">Publish Note →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT VIEW -->
+  <div id="view-about" style="display:none;">
+    <div class="section-rule"><span>About</span></div>
+    <div style="max-width:620px; padding: 16px 0 48px;">
+      <p style="font-family:var(--ff-head);font-size:28px;color:var(--bone);line-height:1.25;margin-bottom:24px;font-weight:600;">
+        Independent market analysis from the intersection of Turkish fixed income and global EM.
+      </p>
+      <p style="font-size:14.5px;color:var(--bone-dim);line-height:1.85;margin-bottom:16px;">
+        I am a fixed income trader based in Istanbul, covering Turkish government bonds, rates, FX, and the broader emerging market fixed income landscape. I hold the CFA charter and am completing the FRM designation.
+      </p>
+      <p style="font-size:14.5px;color:var(--bone-dim);line-height:1.85;margin-bottom:16px;">
+        This site exists for one reason: to write down what I actually think about markets, clearly and without hedging, in a format that working practitioners and students can use. The Turkish fixed income market is more sophisticated and more instructive than most global observers appreciate — my goal is to make that case, one note at a time.
+      </p>
+      <p style="font-size:14.5px;color:var(--bone-dim);line-height:1.85;margin-bottom:32px;">
+        Coverage spans: TLREF swaps, BIST bond markets, TCMB policy, Turkish CDS dynamics, EM sovereign credit, and the structural forces reshaping frontier fixed income markets globally.
+      </p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="https://linkedin.com" target="_blank" class="read-btn">
+          Connect on LinkedIn
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M13.5 2h-11C1.67 2 1 2.67 1 3.5v9c0 .83.67 1.5 1.5 1.5h11c.83 0 1.5-.67 1.5-1.5v-9c0-.83-.67-1.5-1.5-1.5zM5.5 12H3.5V6.5h2V12zm-1-6.27c-.64 0-1.16-.52-1.16-1.16 0-.64.52-1.16 1.16-1.16.64 0 1.16.52 1.16 1.16 0 .64-.52 1.16-1.16 1.16zM12.5 12h-2V9.25c0-.74-.01-1.7-1.03-1.7-1.04 0-1.2.81-1.2 1.64V12h-2V6.5h1.92v.74h.03c.27-.5.92-1.03 1.89-1.03 2.02 0 2.39 1.33 2.39 3.06V12z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ─── MODAL ────────────────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" onclick="closeModalBtn()">&#x2715;</button>
+    <div class="modal-header">
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-deck" id="modalDeck"></div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-share">
+      <span class="share-label">Share this note</span>
+      <a id="modalLinkedIn" href="#" target="_blank" class="share-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        Share on LinkedIn
+      </a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-left">KOCA MARKETS &mdash; FIXED INCOME &amp; MACRO COMMENTARY &mdash; ISTANBUL</div>
+  <div class="footer-right" style="font-size:11px;color:var(--slate-dk);">For informational purposes only. Not investment advice.</div>
+</footer>
+
+<!-- ─── SCRIPT ───────────────────────────────────────────────────────────── -->
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+
+const TICKER_DATA = [
+  { sym: "BIST100",  val: "9,842.14",  chg: "+1.23%",  dir: "up" },
+  { sym: "USD/TRY",  val: "32.4850",   chg: "+0.41%",  dir: "down" },
+  { sym: "EUR/TRY",  val: "35.2210",   chg: "+0.19%",  dir: "down" },
+  { sym: "TUR 2Y",   val: "38.25%",    chg: "-45bps",  dir: "up" },
+  { sym: "TUR 5Y",   val: "34.80%",    chg: "-22bps",  dir: "up" },
+  { sym: "TUR 10Y",  val: "31.60%",    chg: "-18bps",  dir: "up" },
+  { sym: "TUR CDS",  val: "285bp",     chg: "-4bp",    dir: "up" },
+  { sym: "TLREF",    val: "42.50%",    chg: "0bps",    dir: "up" },
+  { sym: "US 10Y",   val: "4.285%",    chg: "+3bps",   dir: "down" },
+  { sym: "EMBI+",    val: "326bp",     chg: "-2bp",    dir: "up" },
+  { sym: "Gold",     val: "$2,341",    chg: "+0.82%",  dir: "up" },
+  { sym: "Brent",    val: "$84.20",    chg: "+0.44%",  dir: "up" },
+  { sym: "GH 10Y",   val: "22.40%",    chg: "+65bps",  dir: "down" },
+  { sym: "KE 10Y",   val: "16.20%",    chg: "-30bps",  dir: "up" },
+];
+
+const TAG_NAMES = {
+  turkey: "Turkey", rates: "Rates", credit: "Credit",
+  em: "EM", macro: "Macro", fx: "FX"
+};
+
+const defaultPosts = [
+  {
+    id: 1,
+    title: "The CBT's Credibility Bet: Why <em>Rates Must Stay Higher For Longer</em>",
+    deck: "Markets are pricing 200bps of cuts by year-end. The data says they are wrong.",
+    date: "14 Jun 2026",
+    readTime: 7,
+    tags: ["turkey", "rates"],
+    featured: true,
+    body: `## The Market Consensus Is Too Dovish
+
+The street is pricing approximately 200bps of CBT cuts between now and December. After two years of front-loaded tightening that took the policy rate from 8.5% to 50%, the narrative has shifted decisively toward normalisation. I think this is premature, and the positioning implication is to be short the front end of the Turkish curve.
+
+## Why Inflation Persistence Is Being Underpriced
+
+Turkish CPI is running at 68% year-on-year as of the most recent print. The CBT's own year-end forecast sits at 38%. The gap between those two numbers — 30 percentage points over six months — requires a pace of disinflation that Turkey has never sustained in a non-crisis context.
+
+The structural drivers of Turkish inflation are not purely monetary. Administered price adjustments (energy, water, transport) are still being processed through the CPI basket. Rent inflation is running above 80% year-on-year and is the stickiest component in the index. Wage growth in the public sector will print above 40% for the full year, providing persistent demand-side pressure.
+
+**The CBT knows this.** The language in the last three MPC statements has been deliberately hawkish on the inflation path. Governor Karahan has repeatedly emphasised that premature easing would undermine the hard-won credibility gains of the 2023-2024 tightening cycle.
+
+## The Curve Implication
+
+<div class="data-callout">
+<span class="label">TUR 2Y yield:</span>  <span class="num">38.25%</span>  <span class="up">(-45bps this month)</span><br>
+<span class="label">TUR 5Y yield:</span>  <span class="num">34.80%</span>  <span class="up">(-22bps this month)</span><br>
+<span class="label">TUR 10Y yield:</span> <span class="num">31.60%</span>  <span class="up">(-18bps this month)</span><br>
+<span class="label">Implied cuts (OIS):</span> <span class="num">~200bps</span> <span class="label">by Dec 2026</span>
+</div>
+
+The curve is inverted but flattening in a way that suggests the market is front-running cuts aggressively. If the disinflation path disappoints — which I expect it to in Q3 when seasonal food prices re-accelerate — the front end re-prices violently.
+
+## Trade Idea
+
+Receive 5Y TLREF fixed versus pay 2Y. The 2Y is the most at risk if the CBT signals a hold through August. The belly of the curve offers better risk-reward for the bull case (cuts materialise) while the 2Y short provides cleaner asymmetry for the bear case (CBT stays).
+
+Position sizing: this is a tactical trade around a 3–4 month horizon. The structural direction of Turkish rates is lower over 12–18 months — do not confuse a tactical hawkish hold with a secular argument for higher yields.`
+  },
+  {
+    id: 2,
+    title: "Turkish CDS at 285bps: Rich, Fair, or <em>Cheap</em>?",
+    deck: "A framework for valuing sovereign credit risk when the macro backdrop is genuinely improving.",
+    date: "8 Jun 2026",
+    readTime: 5,
+    tags: ["turkey", "credit"],
+    featured: false,
+    body: `## CDS as a Policy Credibility Instrument
+
+Turkish 5Y CDS has tightened from a peak of 620bps in the summer of 2023 to the current 285bps. That is a 335bp move that has outperformed every EM sovereign credit peer except perhaps Argentina's idiosyncratic recovery narrative.
+
+The question worth asking is whether 285bps is the right price for Turkish sovereign risk given the current policy mix.
+
+## The Bull Case for Further Tightening
+
+A credible disinflationary path, combined with a current account that has shifted from a $60bn annual deficit to closer to balance, provides the fundamental backing for continued CDS compression.
+
+Foreign reserve accumulation has been the single most important variable. Gross FX reserves have rebuilt from a dangerously low base. Net reserves — stripping out swap lines — have moved from deeply negative to marginally positive. This is not yet comfortable, but it removes the tail risk of a balance of payments crisis that was embedded in peak CDS pricing.
+
+<div class="data-callout">
+<span class="label">TUR 5Y CDS:</span> <span class="num">285bp</span>  <span class="up">(-335bp from 2023 peak)</span><br>
+<span class="label">EM peers avg (BB-rated):</span> <span class="num">~240bp</span><br>
+<span class="label">Romania 5Y CDS:</span> <span class="num">155bp</span><br>
+<span class="label">South Africa 5Y CDS:</span> <span class="num">215bp</span>
+</div>
+
+## The Bear Case
+
+At 285bps, Turkish CDS is pricing a sustained policy commitment and a clean external account. Both are real, but both are also fragile. A political shock — particularly any sign that the CBT is being pressured to ease ahead of local elections — would immediately re-widen CDS by 50–80bps.
+
+The geopolitical risk premium is also not fully captured in spread. Turkey's complex positioning on Russia, NATO, and the Middle East creates a non-trivial tail of scenarios where the external account deteriorates rapidly through energy costs or sanctions exposure.
+
+## Valuation Verdict
+
+At 285bps, Turkey is neither obviously rich nor cheap. It is fairly priced for the current policy regime. The asymmetry is mildly bearish: the upside (further tightening to 220–240bps) requires a continuation of perfect policy execution; the downside (re-widening to 360–400bps) requires only one credibility shock. In a risk-adjusted sense, I would rather be flat to slightly short Turkey CDS here than long.`
+  },
+  {
+    id: 3,
+    title: "EM Fixed Income in 2026: <em>The Last Cycle of the Old World</em>",
+    deck: "AI, dedollarisation, and the energy transition are reshaping EM credit — not over a decade, but now.",
+    date: "1 Jun 2026",
+    readTime: 8,
+    tags: ["em", "macro", "credit"],
+    featured: false,
+    body: `## Something Structural Is Happening
+
+EM fixed income has had two decades of well-understood dynamics: the US dollar cycle drives risk appetite; commodities drive EM terms of trade; the Fed drives everything else. Investors who understood these three variables and applied them consistently outperformed.
+
+That framework is cracking. Not breaking — cracking. And the fractures are in the places that matter most for the next cycle.
+
+## Dedollarisation Is Real, But Slow
+
+The share of global FX reserves held in USD has declined from 72% in 2001 to approximately 58% today. This is a real structural shift. But it is slow — 14 percentage points over 25 years — and it is being driven by marginal allocation changes at central banks, not a wholesale rejection of the dollar.
+
+The investment implication is not to bet on dollar collapse. It is to recognise that the correlation between EM credit spreads and DXY (the dollar index) is structurally weakening, which means EM spread models calibrated to the historical relationship between the dollar and EM risk will systematically miscode fair value going forward.
+
+## The Energy Transition Reshapes EM Credit
+
+The country-level impact of the energy transition is highly asymmetric across EM. Turkey benefits: it has excellent renewable resources (solar, wind, geothermal) and a large energy import bill that will structurally decline as the grid transitions.
+
+<div class="data-callout">
+<span class="label">Turkey renewable share (2026):</span> <span class="num">~57%</span>  <span class="up">(+12pp vs 2020)</span><br>
+<span class="label">Turkey energy import bill:</span> <span class="num">~$45bn pa</span>  (declining)<br>
+<span class="label">Kenya renewable share:</span> <span class="num">~90%</span><br>
+<span class="label">Ghana fossil fuel share:</span> <span class="num">>70%</span> (transition risk)
+</div>
+
+Nigeria, Angola, and other oil-dependent sovereigns face a structurally deteriorating fiscal outlook as carbon transition accelerates. The credit divergence within EM is going to be dramatic over the next 15 years.
+
+## The AI Wildcard
+
+AI-driven productivity gains, if they materialise at scale in the 2028–2035 window as many technology forecasters project, will have a profound deflationary effect on global inflation. A sustained deflationary impulse would be structurally bullish for fixed income globally — but the distribution of gains within EM would be highly uneven.
+
+Countries with strong digital infrastructure, high human capital, and flexible labour markets will capture disproportionate AI productivity gains. Countries that depend on commodity revenues or low-skill manufacturing will face a more challenging transition. This creates a new axis of EM credit differentiation that current ratings methodologies do not capture.
+
+## Portfolio Implication
+
+The 2026 EM fixed income landscape rewards country selection over beta. A long Turkey / short Nigeria CDS trade, for example, captures the energy transition asymmetry in a relatively clean credit-neutral structure. Duration positioning should be on the long side in markets where AI productivity tailwinds are likely to compress inflation over the medium term.`
+  },
+  {
+    id: 4,
+    title: "USDTRY at 32.50: <em>The Managed Float's Hidden Cost</em>",
+    deck: "The lira's apparent stability is not what it seems. Understanding the true cost of the CBT's FX management.",
+    date: "24 May 2026",
+    readTime: 6,
+    tags: ["turkey", "fx"],
+    featured: false,
+    body: `## Stability Is Not the Same as Equilibrium
+
+USDTRY has traded in a relatively narrow range over the past six months. After the violent adjustments of 2021–2023 — the lira lost more than 80% of its value against the dollar in 36 months — the current period of relative stability has been interpreted by many observers as evidence of policy normalisation.
+
+It is not. It is evidence of active management, and active management has costs that are not immediately visible in the spot rate.
+
+## The Intervention Arithmetic
+
+The CBT has been managing the pace of lira depreciation through FX sales, reserve requirements on FX liabilities, and the strategic use of swap lines with allied central banks. The gross headline reserve number has improved. The net number — which subtracts FX liabilities including swap obligations and required reserves of the banking sector held at the CBT — tells a more nuanced story.
+
+<div class="data-callout">
+<span class="label">CBT gross reserves:</span>  <span class="num">~$140bn</span><br>
+<span class="label">CBT net reserves (excl. swaps):</span> <span class="num">~+$12bn</span>  <span class="up">(vs -$70bn at 2023 trough)</span><br>
+<span class="label">USDTRY implied rate (PPP):</span> <span class="num">~38.00</span><br>
+<span class="label">USDTRY spot:</span> <span class="num">32.48</span>
+</div>
+
+Purchasing power parity — adjusted for the differential between Turkish and US inflation since a given base — implies that USDTRY is trading roughly 15% below its PPP-implied equilibrium. This is not unusual for EM currencies, which routinely trade away from PPP for extended periods, but it does indicate the direction of fundamental pressure.
+
+## What This Means for Fixed Income
+
+For Turkish local currency bond investors, the FX component is critical. Even at 38% yields, a 10–15% annual depreciation against the dollar erodes returns to single digits in dollar terms. The carry trade in Turkish lira assets only works if the pace of depreciation is meaningfully slower than the carry available.
+
+In 2026, the math still works — but the margin of safety has narrowed. The CBT's intervention capacity to maintain a controlled depreciation pace is real but finite. Any external shock — a sharp rise in global risk aversion, an oil price spike, or a geopolitical event that triggers capital outflows — could force a re-acceleration of depreciation that collapses the carry arithmetic suddenly.
+
+## Position Implication
+
+Turkish local bonds remain a carry trade, not a value trade. Size positions accordingly: large enough to benefit from the carry in a stable scenario, small enough to survive a sudden lira leg-down. The risk-reward in Turkish Eurobonds (USD-denominated) is currently superior — you capture the credit spread compression without the FX tail risk.`
+  },
+  {
+    id: 5,
+    title: "Kenya's Geothermal Bonds: <em>The Case For Africa's First Electricity-Linked Debt</em>",
+    deck: "KenGen finances 47% of Kenya's electricity. The instrument structure to match does not yet exist. It should.",
+    date: "17 May 2026",
+    readTime: 9,
+    tags: ["em", "credit", "macro"],
+    featured: false,
+    body: `## A Market Gap Worth Filling
+
+Kenya generates approximately 90% of its electricity from renewable sources — dominated by geothermal energy from the Olkaria and Menengai complexes in the Rift Valley. KenGen, the state-owned generator, accounts for roughly 47% of installed capacity. It is a large, operationally stable utility with predictable revenues, genuine environmental credentials, and real financing needs.
+
+The global green bond market has raised over $500bn annually in recent years. Yet KenGen has not issued a benchmark international green bond. The absence of this instrument is not a supply problem — it is a market infrastructure problem, and it is one of the clearest instrument design opportunities in frontier fixed income today.
+
+## The Structure
+
+A KenGen USD-denominated green bond at the 10-year tenor would price as follows:
+
+<div class="data-callout">
+<span class="label">Kenya sovereign 10Y yield (USD):</span> <span class="num">~9.80%</span><br>
+<span class="label">Project finance spread (geothermal):</span> <span class="num">+180bps</span><br>
+<span class="label">Green premium (ESG demand):</span>  <span class="num">-25bps</span><br>
+<span class="label">Implied all-in coupon:</span> <span class="num">~11.55%</span><br>
+<span class="label">Comparable: IFC Kenya green bond:</span> <span class="num">~10.20%</span>
+</div>
+
+The IFC comparable suggests a 135bps new issue concession for KenGen versus a multilateral issuer. Given KenGen's quasi-sovereign status and revenue predictability, this feels wide — suggesting the instrument is structurally cheap on a credit-adjusted basis.
+
+## The ESG Investor Demand
+
+European and North American ESG-mandated funds are structurally short African green bond supply. The number of credible, investment-grade-adjacent African green bond issuers is tiny. KenGen — with verified renewable generation, IFC and AfDB relationships, and a credible regulatory framework — would qualify for virtually every major ESG index.
+
+The demand for this instrument, if properly structured and marketed, significantly exceeds the current supply of comparable African green issuance.
+
+## Why It Has Not Happened
+
+The bottleneck is not credit quality, market appetite, or legal feasibility. It is the absence of a local structuring intermediary with simultaneous knowledge of Kenyan regulatory requirements, international bond documentation standards, ESG certification processes, and DFI anchor investor relationships.
+
+This is a market infrastructure gap, not a market demand gap. The instrument is buildable. The question is who builds it.`
+  },
+  {
+    id: 6,
+    title: "Reading the TCMB: <em>A Practical Guide to Central Bank Communication</em>",
+    deck: "How to decode CBT MPC statements — the signals that matter and the noise to ignore.",
+    date: "10 May 2026",
+    readTime: 6,
+    tags: ["turkey", "rates", "macro"],
+    featured: false,
+    body: `## The Art of Reading Central Bank Language
+
+Turkish monetary policy communication has evolved dramatically since the 2021 policy dysfunction era. Under the current administration, MPC statements follow a more conventional template: the committee states its assessment of inflation, its projection for the inflation path, and the conditions under which the policy stance would change. This is broadly similar to how FOMC or ECB statements are structured.
+
+But there is signal and there is noise, and identifying the difference consistently is where the edge lies.
+
+## The Five Phrases That Actually Move Markets
+
+After tracking every MPC statement for two years, the phrases that have historically preceded market-moving decisions are:
+
+**"Monetary policy stance will be maintained until..."** — this is the commitment device phrase. When it appears without a conditionality clause, the CBT is signalling no change at the next meeting.
+
+**"Tightening will be maintained for as long as..."** — the duration language. Changes in the conditionality (moving from inflation-level conditions to inflation-expectations conditions) signal a dovish shift in thinking.
+
+**"Demand conditions are consistent with..."** — the growth assessment. If the CBT upgrades its characterisation of domestic demand, this is hawkish; if it acknowledges demand weakness, it opens the door for an easing discussion.
+
+**"The disinflation process..."** — the key inflation phrase. Watch whether the CBT describes the disinflation process as "on track," "proceeding," or "gaining momentum." Each has a different implicit policy implication.
+
+**"Risk factors..."** — the tail risk sentence. When this sentence grows longer or introduces new risk categories, the committee is implicitly justifying caution.
+
+## What the Most Recent Statement Said
+
+<div class="data-callout">
+<span class="label">Policy rate:</span> <span class="num">50.00%</span>  (hold)<br>
+<span class="label">Key phrase change:</span> "disinflation proceeding" → "disinflation gaining traction"<br>
+<span class="label">Demand assessment:</span> Upgraded from "moderating" to "moderating as expected"<br>
+<span class="label">Market read:</span> <span class="up">Marginally dovish at the margin</span>
+</div>
+
+The language shift from "proceeding" to "gaining traction" on disinflation is the most meaningful change. It suggests the committee is incrementally more confident in the inflation path, which is the prerequisite for beginning a rate cut discussion. This is not a green light for cuts — it is the precursor to the green light. Watch the next statement carefully for whether "gaining traction" becomes "well-established." That would be the cut signal.`
+  },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let posts = JSON.parse(localStorage.getItem('koca_posts') || 'null') || defaultPosts;
+let currentFilter = 'all';
+let selectedTags = [];
+
+function savePosts() { localStorage.setItem('koca_posts', JSON.stringify(posts)); }
+
+// ── TICKER ─────────────────────────────────────────────────────────────────────
+function buildTicker() {
+  const track = document.getElementById('tickerTrack');
+  const items = [...TICKER_DATA, ...TICKER_DATA]; // double for seamless loop
+  track.innerHTML = items.map(d => `
+    <div class="ticker-item">
+      <span class="symbol">${d.sym}</span>
+      <span class="value">${d.val}</span>
+      <span class="change ${d.dir}">${d.dir === 'up' ? '▲' : '▼'} ${d.chg}</span>
+    </div>
+  `).join('');
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────────────────
+function tagHTML(tag) {
+  return `<span class="tag tag-${tag}">${TAG_NAMES[tag] || tag}</span>`;
+}
+
+function renderHero() {
+  const featured = posts.find(p => p.featured) || posts[0];
+  if (!featured) { document.getElementById('heroContainer').innerHTML = ''; return; }
+  const stats = [
+    { name: "BIST100",  val: "9,842",   chg: "+1.23%", dir:"up"   },
+    { name: "USDTRY",   val: "32.485",  chg: "+0.41%", dir:"down" },
+    { name: "TUR CDS",  val: "285bp",   chg: "-4bp",   dir:"up"   },
+    { name: "TUR 10Y",  val: "31.60%",  chg: "-18bps", dir:"up"   },
+    { name: "TLREF",    val: "42.50%",  chg: "—",      dir:"up"   },
+  ];
+  document.getElementById('heroContainer').innerHTML = `
+    <div class="hero-post">
+      <div class="hero-main">
+        <div class="hero-meta">
+          ${featured.tags.map(tagHTML).join('')}
+          <span class="post-date">${featured.date}</span>
+        </div>
+        <div class="hero-title">${featured.title}</div>
+        <div class="hero-deck">${featured.deck}</div>
+        <button class="read-btn" onclick="openPost(${featured.id})">
+          Read Analysis
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="hero-sidebar">
+        <div class="sidebar-label">Market Snapshot</div>
+        ${stats.map(s => `
+          <div class="stat-block">
+            <div class="stat-name">${s.name}</div>
+            <div class="stat-group">
+              <div class="stat-val">${s.val}</div>
+              <div class="stat-chg ${s.dir}">${s.dir==='up'?'▲':'▼'} ${s.chg}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderGrid() {
+  const filtered = currentFilter === 'all'
+    ? posts
+    : posts.filter(p => p.tags.includes(currentFilter));
+  const nonFeatured = filtered.filter(p => !p.featured);
+
+  if (nonFeatured.length === 0) {
+    document.getElementById('postGrid').innerHTML = `
+      <div style="grid-column:1/-1;padding:48px 0;text-align:center;color:var(--slate-dk);font-family:var(--ff-mono);font-size:11px;letter-spacing:0.1em;">
+        NO NOTES IN THIS CATEGORY YET. <span style="color:var(--amber);cursor:pointer;" onclick="showView('write')">WRITE ONE →</span>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('postGrid').innerHTML = nonFeatured.map(p => `
+    <div class="post-card" onclick="openPost(${p.id})">
+      <div class="card-meta">
+        ${p.tags.map(tagHTML).join('')}
+        <span class="post-date" style="margin-left:auto;">${p.date}</span>
+      </div>
+      <div class="card-title">${p.title}</div>
+      <div class="card-excerpt">${p.deck}</div>
+      <div class="card-footer">
+        <span class="read-time">${p.readTime} min read</span>
+        <span class="card-arrow">→</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAll() { renderHero(); renderGrid(); }
+
+// ── FILTER ─────────────────────────────────────────────────────────────────────
+function filterPosts(tag, btn) {
+  currentFilter = tag;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid();
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function parseBody(raw) {
+  return raw
+    .split('\n')
+    .map(line => {
+      line = line.trim();
+      if (line.startsWith('## ')) return `<h2>${line.slice(3)}</h2>`;
+      if (line.startsWith('<div class="data-callout">') || line === '</div>' || line.startsWith('<span')) return line;
+      if (line === '') return '';
+      // bold and italic
+      line = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      line = line.replace(/\*(.+?)\*/g, '<em>$1</em>');
+      return `<p>${line}</p>`;
+    })
+    .join('\n');
+}
+
+function openPost(id) {
+  const post = posts.find(p => p.id === id);
+  if (!post) return;
+
+  document.getElementById('modalMeta').innerHTML =
+    post.tags.map(tagHTML).join('') +
+    `<span class="post-date" style="margin-left:auto;">${post.date} &middot; ${post.readTime} min read</span>`;
+  document.getElementById('modalTitle').innerHTML = post.title;
+  document.getElementById('modalDeck').textContent = post.deck;
+  document.getElementById('modalBody').innerHTML = parseBody(post.body);
+
+  const shareText = encodeURIComponent(`${post.title.replace(/<[^>]+>/g,'')} — Fixed income commentary by Yusuf Eren Koca`);
+  const shareURL = encodeURIComponent(window.location.href);
+  document.getElementById('modalLinkedIn').href =
+    `https://www.linkedin.com/sharing/share-offsite/?url=${shareURL}&summary=${shareText}`;
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalBtn();
+}
+function closeModalBtn() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalBtn(); });
+
+// ── VIEWS ─────────────────────────────────────────────────────────────────────
+function showView(name) {
+  ['posts','write','about'].forEach(v => {
+    document.getElementById('view-' + v).style.display = v === name ? '' : 'none';
+  });
+  document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', ['posts','write','about'][i] === name);
+  });
+}
+
+// ── WRITE FORM ────────────────────────────────────────────────────────────────
+function toggleTag(btn) {
+  const tag = btn.dataset.tag;
+  if (selectedTags.includes(tag)) {
+    selectedTags = selectedTags.filter(t => t !== tag);
+    btn.className = 'tag-toggle';
+  } else {
+    selectedTags.push(tag);
+    btn.className = `tag-toggle selected-${tag}`;
+  }
+}
+
+function clearForm() {
+  document.getElementById('newTitle').value = '';
+  document.getElementById('newDeck').value = '';
+  document.getElementById('newDate').value = '';
+  document.getElementById('newReadTime').value = '';
+  document.getElementById('newBody').value = '';
+  selectedTags = [];
+  document.querySelectorAll('.tag-toggle').forEach(b => { b.className = 'tag-toggle'; });
+}
+
+function publishPost() {
+  const title    = document.getElementById('newTitle').value.trim();
+  const deck     = document.getElementById('newDeck').value.trim();
+  const dateVal  = document.getElementById('newDate').value;
+  const readTime = parseInt(document.getElementById('newReadTime').value) || 5;
+  const body     = document.getElementById('newBody').value.trim();
+
+  if (!title) { alert('Please add a headline.'); return; }
+  if (!body)  { alert('Please add some content.'); return; }
+
+  const dateStr = dateVal
+    ? new Date(dateVal).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'})
+    : new Date().toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'});
+
+  const newPost = {
+    id: Date.now(),
+    title,
+    deck: deck || title,
+    date: dateStr,
+    readTime,
+    tags: selectedTags.length ? selectedTags : ['macro'],
+    featured: false,
+    body,
+  };
+
+  posts.unshift(newPost);
+  savePosts();
+  clearForm();
+  showView('posts');
+  renderAll();
+
+  // Brief highlight
+  setTimeout(() => {
+    const grid = document.getElementById('postGrid');
+    const first = grid.querySelector('.post-card');
+    if (first) {
+      first.style.outline = '2px solid var(--amber)';
+      setTimeout(() => { first.style.outline = ''; }, 2000);
+    }
+  }, 100);
+}
+
+// Set today's date as default for new posts
+document.getElementById('newDate').valueAsDate = new Date();
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+buildTicker();
+renderAll();
+</script>
+</body>
+</html>
